@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useData } from "vike-react/useData";
+import { useTexture } from "@react-three/drei";
 import Floor from "./Floor";
 import Wall from "./Wall";
 import Artwork from "./Artwork";
@@ -28,6 +29,11 @@ const WINDOW_RADIUS = 2;
 function useArtworkWindow(artworks: Data["artworks"], radius: number) {
   const activeArtworkId = useMuseumStore((s) => s.activeArtworkId);
   const visited = useRef<Set<number>>(new Set());
+
+  // Fetch every lowRez image on page load. hiRez still waits for Details.
+  useEffect(() => {
+    artworks.forEach((a) => useTexture.preload(a.imageUrl));
+  }, [artworks]);
 
   const activeIndex = Math.max(0, artworks.findIndex((a) => a.id === activeArtworkId));
   for (let i = activeIndex - radius; i <= activeIndex + radius; i++) {
